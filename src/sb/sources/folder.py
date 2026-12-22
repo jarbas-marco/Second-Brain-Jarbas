@@ -25,7 +25,7 @@ def when(path: Path, zone: ZoneInfo) -> tuple[datetime, str]:
             return datetime(*(int(g or 0) for g in m.groups()), tzinfo=zone), "date taken from the file name"
         except ValueError:
             pass
-    return datetime.fromtimestamp(path.stat().st_mtime, zone), "date taken from the file itself"
+    return datetime.fromtimestamp(path.stat().st_mtime, zone), registry.FROM_THE_FILE
 
 
 def sync(con, config: Config, source: dict) -> Counts:

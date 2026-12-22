@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 from . import originals
 from .config import Config, Problem
 from .providers import Release, dimensions, embed_query, goes_to
+from .registry import FROM_THE_FILE
 
 WORD_WEIGHT = 0.3  # how much matching words add to the similarity
 WORDS = {"strong": 0.60, "weak": 0.25}  # share of the question's weight found in the passage. No model involved
@@ -401,12 +402,19 @@ def proof(con, e: dict, position: dict | None = None) -> dict:
     }
     if e["title"]:
         result["title"] = e["title"]
-    if e["note"]:
-        result["warning"] = e["note"]
-    elif con.execute(
-        "SELECT 1 FROM asset WHERE event_id = %s AND piece IN ('transcription', 'ocr') AND state = 'done'", (e["id"],)
-    ).fetchone():
-        result["warning"] = "text read automatically from a file: names and numbers may be wrong"
+    warnings = [e["note"]] if e["note"] else []
+    if (
+        not warnings
+        and con.execute(
+            "SELECT 1 FROM asset WHERE event_id = %s AND piece IN ('transcription', 'ocr') AND state = 'done'",
+            (e["id"],),
+        ).fetchone()
+    ):
+        warnings.append("text read automatically from a file: names and numbers may be wrong")
+    if (e["meta"] or {}).get("date") == FROM_THE_FILE:
+        warnings.append("the date is when the file was last changed, not what it is about")
+    if warnings:
+        result["warning"] = "; ".join(warnings)
     return result
 
 
@@ -580,7 +588,7 @@ def coverage(con, config: Config, scope: Scope, source: str | None = None) -> di
         return grouped
 
     items = rows(
-        "SELECT e.source_id, count(*) AS items, count(*) FILTER (WHERE e.deleted) AS deleted,"
+        "SELECT e.source_id, count(*) FILTER (WHERE e.kind <> 'system') AS items, count(*) FILTER (WHERE e.deleted) AS deleted,"
         " count(*) FILTER (WHERE e.revision > 1 AND NOT e.deleted) AS revised, min(e.occurred_at AT TIME ZONE e.occurred_tz) AS first,"
         " max(e.occurred_at AT TIME ZONE e.occurred_tz) AS last, count(DISTINCT e.container_id) AS conversations"
         " FROM item t JOIN event e ON e.id = t.event_id WHERE e.source_id = ANY(%(ids)s) GROUP BY 1"
@@ -595,10 +603,13 @@ def coverage(con, config: Config, scope: Scope, source: str | None = None) -> di
     )
     gaps = rows(
         "SELECT c.source_id, g.reason, count(*) AS n FROM gap g JOIN container c ON c.id = g.container_id"
-        " WHERE c.source_id = ANY(%(ids)s) GROUP BY 1, 2"
+        " WHERE c.source_id = ANY(%(ids)s) GROUP BY 1, 2 UNION ALL"
+        " SELECT e.source_id, 'photos, voice messages or files that did not come', count(*) FROM item t JOIN event e"
+        " ON e.id = t.event_id WHERE e.source_id = ANY(%(ids)s) AND e.kind = 'media' AND NOT e.deleted"
+        " AND NOT EXISTS (SELECT 1 FROM asset a WHERE a.event_id = e.id) GROUP BY 1"
     )
     boxes = rows(
-        "SELECT * FROM (SELECT c.source_id, c.name, count(*) AS items, min(e.occurred_at AT TIME ZONE e.occurred_tz) AS first,"
+        "SELECT * FROM (SELECT c.source_id, c.name, count(*) FILTER (WHERE e.kind <> 'system') AS items, min(e.occurred_at AT TIME ZONE e.occurred_tz) AS first,"
         " max(e.occurred_at AT TIME ZONE e.occurred_tz) AS last,"
         " row_number() OVER (PARTITION BY c.source_id ORDER BY max(e.occurred_at) DESC) AS n"
         " FROM container c JOIN item t ON t.container_id = c.id JOIN event e ON e.id = t.event_id"

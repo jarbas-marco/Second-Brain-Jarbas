@@ -76,7 +76,7 @@ def show_lines(lines: list[dict]) -> None:
     for x in lines:
         text = x["text"].replace("\n", "\n" + " " * 19)
         print(
-            f"{x['at'][:16].replace('T', ' ')}  [{x['source']}] {x['author'] + ': ' if x['author'] else ''}{text}  (event {x['event_id']})"
+            f"{x['at'][:16].replace('T', ' ')}  [{x['source']} · {x['conversation']}] {x['author'] + ': ' if x['author'] else ''}{text}  (event {x['event_id']})"
         )
 
 

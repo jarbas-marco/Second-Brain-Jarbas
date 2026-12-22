@@ -16,6 +16,8 @@ from psycopg.types.json import Jsonb
 from . import originals
 from .config import Config, Problem, machine_timezone
 
+FROM_THE_FILE = "date taken from the file itself"  # weaker than a date in its name: a copy or an edit changes it
+
 
 @dataclass(frozen=True)
 class Who:

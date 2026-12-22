@@ -98,10 +98,14 @@ def on(every: int) -> list[str]:
     _run("systemctl", "--user", "enable", name())
     _run("systemctl", "--user", "restart", name())
     lingers = "Linger=yes" in _run("loginctl", "show-user", str(os.getuid()), "-p", "Linger", check=False).stdout
-    if not lingers and _run("loginctl", "enable-linger", check=False).returncode:
+    if lingers:
+        notes.append("It starts with the machine, even before you log in.")
+    elif _run("loginctl", "enable-linger", check=False).returncode:
         notes.append("It starts when you log in. To start with the machine: sudo loginctl enable-linger $USER")
     else:
-        notes.append("It starts with the machine, even before you log in.")
+        notes.append(
+            "It starts with the machine, even before you log in. For that it turned on loginctl enable-linger for your user."
+        )
     if "microsoft" in os.uname().release.lower():
         notes.append("This is WSL: it only runs while Windows keeps WSL open.")
     return notes

@@ -245,6 +245,18 @@ def test_coverage_says_what_a_person_can_check(box):
     box.chat("01/03/2026 10:00 - Ana: hi\n09/03/2026 10:00 - Ana: bye\n", name="Kitchen")
     out = box.sb("coverage", "--source", "whatsapp")
     assert "missing: nothing that I know of" in out and "- Kitchen: 2 items, 2026-03-01 to 2026-03-09" in out
+    box.chat(
+        "01/03/2026 10:00 - Ana: hi\n09/03/2026 10:00 - Ana: bye\n10/03/2026 10:00 - Ana: <Media omitted>\n"
+        "10/03/2026 10:01 - Ana added Rafael\n",
+        name="Kitchen",
+    )
+    out = box.sb(
+        "coverage", "--source", "whatsapp"
+    )  # a notice is not a message, and a photo that stayed behind is told
+    assert (
+        "whatsapp (whatsapp): 3 items" in out and "missing: 1 photos, voice messages or files that did not come" in out
+    )
+    assert "[whatsapp · Kitchen] Ana: bye" in box.sb("timeline")
 
 
 def segment(n: int, text: str, speaker: str = "Jane", **more) -> dict:
@@ -307,7 +319,11 @@ def test_folder_revises_and_never_deletes(box, tmp_path):
     box.process()
     found = box.ask("quiet hours start")["hits"]
     assert len(found) == 1 and "23:30" in found[0]["excerpt"] and found[0]["proof"]["revision"] == 2
-    assert found[0]["proof"]["occurred_at"].startswith("2026-03-02")
+    assert found[0]["proof"]["occurred_at"].startswith("2026-03-02") and "warning" not in found[0]["proof"]
+    (root / "warranty.txt").write_text("The hinges have a warranty of three years")
+    folder.sync(box.con, box.config, box.source("files", "files", path=str(root)))
+    box.process()
+    assert "last changed" in box.ask("warranty of the hinges")["hits"][0]["proof"]["warning"]  # nothing else says when
 
 
 def test_second_folder_needs_its_own_name(box, tmp_path):

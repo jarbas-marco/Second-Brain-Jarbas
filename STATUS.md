@@ -8,7 +8,7 @@ What was proved, how, and what was not. Measured on December 22, 2026, on a desk
 |---|---|---|---|---|
 | 1 | From nothing, in an empty Ubuntu 24.04 container without Python, Docker images deleted before, bundled Ollama | the four lines of the README | answer with April 25 above April 17 | 62 s, and 39 s when repeated with the final code |
 | 1b | Same machine, afterwards | `sb doctor`, `sb eval` | all `ok`; 12 of 12 and 6 of 6, in both question files | |
-| 2 | Automatic tests, with real PostgreSQL and a real IMAP server (Dovecot 2.4.2) in containers; APIs, Vexa and calendar host simulated | `uv run pytest` | 106 passed | 1 min 48 s |
+| 2 | Automatic tests, with real PostgreSQL and a real IMAP server (Dovecot 2.4.2) in containers; APIs, Vexa and calendar host simulated | `uv run pytest` | 117 passed; 1 more needs `strace` and is row 3 | 1 min 43 s |
 | 3 | Network, everything local: every address contacted by the program and its compiled libraries | `sh tests/network.sh` | only 127.0.0.1 | 16 s |
 | 3b | Network, one API on: only the released source and the questions about it are sent | `uv run pytest tests/test_privacy.py` | passed | |
 | 3c | Packets leaving the database and Ollama containers while starting, indexing and idle | `tcpdump` beside them, for about two and a half minutes | none | |
@@ -17,7 +17,8 @@ What was proved, how, and what was not. Measured on December 22, 2026, on a desk
 | 6 | Backup restored into a separate database, rows and hashes compared | `sb backup`, `sb restore --check` | identical; damaged and cut files are refused | 2 s for the demo |
 | 7 | A real agent, Claude Sonnet 5.6 through `claude -p` with only these MCP tools, novels included | 36 questions, one round | 24 of 24 right; no invented answer in the other 12. In one of them it asked what was meant instead of searching | about 7 s per question |
 | 7b | MCP clients | Python SDK 2.4 in the tests, and 1.30 by hand | both work | |
-| 7c | The lines for Claude Code, Codex and OpenClaw | run in throwaway configurations | accepted by the three; Claude Code also connected | |
+| 7c | Claude Code, Codex and OpenClaw | the printed lines, and `sb agent add --connect` with the three real programs, in throwaway configurations | accepted by the three, without showing the token; Claude Code also connected | |
+| 7d | An agent that had never seen this, given only the link and "I want one like it": Claude Sonnet 5.6, on a simulated computer of a person who is not technical, with invented chats, a document and a private calendar | it read AGENTS.md by itself | installed, proved, three sources in, automatic capture on, tools registered, backup checked. Ten questions, ten right, three of them with no answer | 3 min 30 s, with Docker, uv and Ollama already there |
 | 8 | Sweep for names, paths, addresses, secrets and code from the private system | search over every file, and a comparison line by line | only the project's name and the author's name in the license, package and READMEs; no shared code beyond standard SQL and import lines | |
 | 9 | wacli database layout | empty stores created by wacli 0.16.0 and 0.30.1 | both open, read-only | |
 | 10 | Summary with a local model | `sb ask --summary` with qwen3:8b | right, with the events cited | 6 s |
@@ -73,11 +74,14 @@ The vectors in this test are synthetic, so it measures the database and the sear
 - Gmail, Outlook and other mail providers. Only Dovecot.
 - Speech on a graphics card (`device = "cuda"`).
 - Vectors without a graphics card, at volume.
-- An agent installing it alone by following AGENTS.md.
+- An agent installing it on a computer with nothing on it, on a Mac or on Windows. The new session that the last step asks for, either.
+- A chat exported by WhatsApp Web or by the computer app. It is newer than the phone's, and WhatsApp says it comes without media.
 - Quality in languages other than English beyond small tests in Portuguese and Chinese.
 
 ## Known limits
 
 - The agent's token is checked by the MCP server. The database role cannot write, but it can read every source.
 - Text taken out by `sb forget` can stay in PostgreSQL's write-ahead log until it is recycled, and stays in older backups.
+- When a plan changed, the old date can come before the new one, as the first result. It happened in the agent test, and the agent got it right because the instructions tell it to read the newer ones too.
+- Without a date in the name, a document gets the date of its file. The proof says so.
 - OCR and transcription results are kept per file and engine. Changing the model does not redo old files.
