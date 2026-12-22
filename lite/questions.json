@@ -1,0 +1,12 @@
+[
+  {"question": "When does the bakery open?", "expect": "Saturday, April 25"},
+  {"question": "How much is the counter?", "expect": "£1,450"},
+  {"question": "What can't Freya eat?", "expect": "walnuts"},
+  {"question": "What color is the front wall going to be?", "expect": "dark green"},
+  {"question": "Until what time can we drill?", "expect": "no drilling after 6pm"},
+  {"question": "Where is the router?", "expect": "under the till"},
+  {"question": "Who has the keys?", "expect": "Got the keys"},
+  {"question": "Which dentist did Nora recommend?", "expect": null},
+  {"question": "What time does the flight to Lisbon leave?", "expect": null},
+  {"question": "Who won the chess tournament?", "expect": null}
+]

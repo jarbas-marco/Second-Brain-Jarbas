@@ -1,0 +1,436 @@
+{
+ "about": "Invented messages and questions used only to measure where an embedding model separates right from similar.",
+ "passages": [
+  {
+   "id": "a1",
+   "who": "Clara",
+   "text": "The plumber comes on Tuesday at 2pm, someone has to be home"
+  },
+  {
+   "id": "a2",
+   "who": "Ben",
+   "text": "I left the spare key with the neighbour in number 12"
+  },
+  {
+   "id": "a3",
+   "who": "Clara",
+   "text": "Grandma's surgery went well, she goes home on Thursday"
+  },
+  {
+   "id": "a4",
+   "who": "Ben",
+   "text": "The car failed the inspection because of the rear brakes"
+  },
+  {
+   "id": "a5",
+   "who": "Clara",
+   "text": "Tickets for the concert were 48 euros each, I bought three"
+  },
+  {
+   "id": "a6",
+   "who": "Dina",
+   "text": "I'm vegetarian now, so count me out of the barbecue"
+  },
+  {
+   "id": "a7",
+   "who": "Ben",
+   "text": "We sold the old piano for 300 and the buyer picks it up himself"
+  },
+  {
+   "id": "a8",
+   "who": "Clara",
+   "text": "The school meeting moved from the library to the gym"
+  },
+  {
+   "id": "a9",
+   "who": "Dina",
+   "text": "My new job starts on the first of September, at the hospital"
+  },
+  {
+   "who": "Ben",
+   "text": "ok, talk later"
+  },
+  {
+   "who": "Clara",
+   "text": "haha that is so true"
+  },
+  {
+   "who": "Dina",
+   "text": "good morning everyone!"
+  },
+  {
+   "who": "Ben",
+   "text": "traffic is terrible today, I'll be twenty minutes late"
+  },
+  {
+   "who": "Clara",
+   "text": "did you see the match last night? what an ending"
+  },
+  {
+   "who": "Dina",
+   "text": "the cat slept on my keyboard again"
+  },
+  {
+   "who": "Ben",
+   "text": "can you send me the photo from Sunday?"
+  },
+  {
+   "who": "Clara",
+   "text": "I finished the book, the end surprised me"
+  },
+  {
+   "who": "Dina",
+   "text": "it has been raining here for three days"
+  },
+  {
+   "id": "b1",
+   "who": "Marta",
+   "text": "O encanador vem na terça às 14h, alguém precisa estar em casa"
+  },
+  {
+   "id": "b2",
+   "who": "Paulo",
+   "text": "O contador pediu os recibos até o dia 10"
+  },
+  {
+   "id": "b3",
+   "who": "Marta",
+   "text": "A reunião com o banco passou para sexta-feira de manhã"
+  },
+  {
+   "id": "b4",
+   "who": "Paulo",
+   "text": "Comprei a geladeira usada por R$ 900, entregam no sábado"
+  },
+  {
+   "id": "b5",
+   "who": "Lia",
+   "text": "Eu tenho alergia a amendoim, avisem no restaurante"
+  },
+  {
+   "id": "b6",
+   "who": "Marta",
+   "text": "O portão da garagem só abre com o controle novo"
+  },
+  {
+   "id": "b7",
+   "who": "Lia",
+   "text": "Meu voo chega às 22h40 em Recife"
+  },
+  {
+   "id": "b8",
+   "who": "Paulo",
+   "text": "A senha do cadeado da bicicleta é o ano em que a vó nasceu"
+  },
+  {
+   "who": "Paulo",
+   "text": "beleza, depois a gente conversa"
+  },
+  {
+   "who": "Lia",
+   "text": "kkkkk não acredito"
+  },
+  {
+   "who": "Marta",
+   "text": "bom dia, gente"
+  },
+  {
+   "who": "Paulo",
+   "text": "acabou a luz aqui no bairro de novo"
+  },
+  {
+   "who": "Lia",
+   "text": "que calor é esse hoje"
+  },
+  {
+   "who": "Marta",
+   "text": "vi um filme ótimo ontem, depois te conto"
+  },
+  {
+   "who": "Paulo",
+   "text": "o cachorro fugiu mas já voltou"
+  },
+  {
+   "id": "c1",
+   "who": "Inés",
+   "text": "El técnico de la lavadora viene el miércoles por la tarde"
+  },
+  {
+   "id": "c2",
+   "who": "Hugo",
+   "text": "Dejé los documentos del seguro en el cajón de la cocina"
+  },
+  {
+   "id": "c3",
+   "who": "Inés",
+   "text": "El dentista de Pablo es el día 14 a las 9:30"
+  },
+  {
+   "id": "c4",
+   "who": "Hugo",
+   "text": "El presupuesto de las ventanas son 2.300 euros con instalación"
+  },
+  {
+   "id": "c5",
+   "who": "Inés",
+   "text": "Al final las vacaciones serán en Asturias, no en Portugal"
+  },
+  {
+   "id": "c6",
+   "who": "Hugo",
+   "text": "No puedo comer marisco, me sienta fatal"
+  },
+  {
+   "who": "Inés",
+   "text": "vale, luego te llamo"
+  },
+  {
+   "who": "Hugo",
+   "text": "jajaja qué bueno"
+  },
+  {
+   "who": "Inés",
+   "text": "hoy he dormido fatal"
+  },
+  {
+   "who": "Hugo",
+   "text": "el autobús va llenísimo"
+  },
+  {
+   "who": "Inés",
+   "text": "me encantó la foto que mandaste"
+  },
+  {
+   "id": "d1",
+   "who": "小林",
+   "text": "空调师傅周四上午来修，家里要有人"
+  },
+  {
+   "id": "d2",
+   "who": "阿杰",
+   "text": "下个月的房租涨到四千五百块"
+  },
+  {
+   "id": "d3",
+   "who": "小林",
+   "text": "妈妈的生日聚餐改到星期天晚上"
+  },
+  {
+   "id": "d4",
+   "who": "阿杰",
+   "text": "我把车停在地下二层，靠近电梯"
+  },
+  {
+   "id": "d5",
+   "who": "小林",
+   "text": "孩子的疫苗约在十二号"
+  },
+  {
+   "id": "d6",
+   "who": "阿杰",
+   "text": "我对海鲜过敏，点菜的时候注意一下"
+  },
+  {
+   "who": "小林",
+   "text": "好的，晚点再说"
+  },
+  {
+   "who": "阿杰",
+   "text": "哈哈哈太好笑了"
+  },
+  {
+   "who": "小林",
+   "text": "今天好累啊"
+  },
+  {
+   "who": "阿杰",
+   "text": "外面又下雨了"
+  }
+ ],
+ "questions": [
+  {
+   "question": "When is the plumber coming?",
+   "answer": "a1"
+  },
+  {
+   "question": "Who has our extra key?",
+   "answer": "a2"
+  },
+  {
+   "question": "How did grandma's operation go?",
+   "answer": "a3"
+  },
+  {
+   "question": "Why didn't the car pass?",
+   "answer": "a4"
+  },
+  {
+   "question": "How much did we pay for the concert?",
+   "answer": "a5"
+  },
+  {
+   "question": "What does Dina not eat?",
+   "answer": "a6"
+  },
+  {
+   "question": "What happened to the piano?",
+   "answer": "a7"
+  },
+  {
+   "question": "Where is the parents' meeting?",
+   "answer": "a8"
+  },
+  {
+   "question": "When does Dina start working?",
+   "answer": "a9"
+  },
+  {
+   "question": "Até quando tenho que mandar os recibos para o contador?",
+   "answer": "b2"
+  },
+  {
+   "question": "Quando é a conversa no banco?",
+   "answer": "b3"
+  },
+  {
+   "question": "Quanto custou a geladeira?",
+   "answer": "b4"
+  },
+  {
+   "question": "O que a Lia não pode comer?",
+   "answer": "b5"
+  },
+  {
+   "question": "Como abre a garagem?",
+   "answer": "b6"
+  },
+  {
+   "question": "Que horas a Lia pousa?",
+   "answer": "b7"
+  },
+  {
+   "question": "Qual o segredo do cadeado da bike?",
+   "answer": "b8"
+  },
+  {
+   "question": "¿Cuándo arreglan la lavadora?",
+   "answer": "c1"
+  },
+  {
+   "question": "¿Dónde están los papeles del seguro?",
+   "answer": "c2"
+  },
+  {
+   "question": "¿Qué día va Pablo al dentista?",
+   "answer": "c3"
+  },
+  {
+   "question": "¿Cuánto cuestan las ventanas nuevas?",
+   "answer": "c4"
+  },
+  {
+   "question": "¿A dónde vamos de vacaciones?",
+   "answer": "c5"
+  },
+  {
+   "question": "¿Qué no puede comer Hugo?",
+   "answer": "c6"
+  },
+  {
+   "question": "空调什么时候修？",
+   "answer": "d1"
+  },
+  {
+   "question": "房租要多少钱？",
+   "answer": "d2"
+  },
+  {
+   "question": "妈妈生日哪天吃饭？",
+   "answer": "d3"
+  },
+  {
+   "question": "车停在哪里？",
+   "answer": "d4"
+  },
+  {
+   "question": "孩子什么时候打疫苗？",
+   "answer": "d5"
+  },
+  {
+   "question": "阿杰不能吃什么？",
+   "answer": "d6"
+  },
+  {
+   "question": "What is the plumber's phone number?",
+   "answer": null
+  },
+  {
+   "question": "Which hotel did Clara book in Rome?",
+   "answer": null
+  },
+  {
+   "question": "What is Ben's blood type?",
+   "answer": null
+  },
+  {
+   "question": "How many children does the mechanic have?",
+   "answer": null
+  },
+  {
+   "question": "When does the library card expire?",
+   "answer": null
+  },
+  {
+   "question": "Who won the election?",
+   "answer": null
+  },
+  {
+   "question": "Qual é a placa do carro do Paulo?",
+   "answer": null
+  },
+  {
+   "question": "Quanto a Marta ganha por mês?",
+   "answer": null
+  },
+  {
+   "question": "Qual remédio o cachorro toma?",
+   "answer": null
+  },
+  {
+   "question": "Em que hospital a Lia nasceu?",
+   "answer": null
+  },
+  {
+   "question": "Que cor é o sofá novo?",
+   "answer": null
+  },
+  {
+   "question": "¿Cuál es el número de cuenta de Hugo?",
+   "answer": null
+  },
+  {
+   "question": "¿Cómo se llama el perro del vecino?",
+   "answer": null
+  },
+  {
+   "question": "¿A qué hora cierra la farmacia?",
+   "answer": null
+  },
+  {
+   "question": "小林的护照号码是多少？",
+   "answer": null
+  },
+  {
+   "question": "公司的无线密码是什么？",
+   "answer": null
+  },
+  {
+   "question": "阿杰的大学专业是什么？",
+   "answer": null
+  },
+  {
+   "question": "机票花了多少钱？",
+   "answer": null
+  }
+ ]
+}

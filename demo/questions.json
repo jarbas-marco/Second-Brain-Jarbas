@@ -1,0 +1,20 @@
+[
+  {"question": "When does the bakery open?", "expect": "Saturday, April 25"},
+  {"question": "How much is the rent?", "expect": "£1,850"},
+  {"question": "What is the current price of the white flour?", "expect": "£18 per"},
+  {"question": "What can't Freya eat?", "expect": "walnuts"},
+  {"question": "What color is the front wall going to be?", "expect": "dark green"},
+  {"question": "How much did the sign painter charge?", "expect": "240"},
+  {"question": "What is the alarm reset code?", "expect": "7730"},
+  {"question": "What time is the fire inspection?", "expect": "11:30"},
+  {"question": "Who is asking the council about the outdoor tables?", "expect": "Tomas, can you talk to the council"},
+  {"question": "From what time can suppliers deliver?", "expect": "06:30"},
+  {"question": "Until what time can we drill?", "expect": "no drilling after 6pm"},
+  {"question": "Where is the router?", "expect": "under the till"},
+  {"question": "What is the wifi password?", "expect": null},
+  {"question": "What is Tomas's home address?", "expect": null},
+  {"question": "How much did the oven cost?", "expect": null},
+  {"question": "Which dentist did Nora recommend?", "expect": null},
+  {"question": "What time does the flight to Lisbon leave?", "expect": null},
+  {"question": "Who won the chess tournament?", "expect": null}
+]

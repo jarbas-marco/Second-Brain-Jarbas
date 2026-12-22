@@ -1,0 +1,20 @@
+[
+  {"question": "Which roaster are we buying coffee from?", "expect": "Leith"},
+  {"question": "How long does the lease last?", "expect": "five years"},
+  {"question": "Who has to repair the boiler?", "expect": "including the boiler"},
+  {"question": "How much does the council permit cost?", "expect": "210 pounds"},
+  {"question": "Where is the leftover paint?", "expect": "basement"},
+  {"question": "When does the oven arrive?", "expect": "April 20"},
+  {"question": "How much notice do we need to end the lease?", "expect": "six months"},
+  {"question": "How many sacks of flour is the minimum order?", "expect": "minimum of six"},
+  {"question": "Who is the landlord?", "expect": "Abbott"},
+  {"question": "What wood is the counter made of?", "expect": "oak"},
+  {"question": "What phone number is on the alarm sign?", "expect": "7946 0321"},
+  {"question": "How fast is the internet at the shop?", "expect": "600 mega"},
+  {"question": "What is Mei's phone number?", "expect": null},
+  {"question": "How much do we pay Idris per month?", "expect": null},
+  {"question": "What is the name of Nora's husband?", "expect": null},
+  {"question": "When is Freya's birthday?", "expect": null},
+  {"question": "Which bank has the bakery's account?", "expect": null},
+  {"question": "How many tables are there inside?", "expect": null}
+]

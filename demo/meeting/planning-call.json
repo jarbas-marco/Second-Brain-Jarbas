@@ -1,0 +1,111 @@
+{
+ "id": 1,
+ "platform": "google_meet",
+ "native_meeting_id": "demo-call-one",
+ "title": "Planning call",
+ "status": "completed",
+ "start_time": "2026-03-10T10:00:00Z",
+ "end_time": "2026-03-10T10:02:30Z",
+ "segments": [
+  {
+   "segment_id": "demo:0",
+   "speaker": "Nora Lindqvist",
+   "text": "Thanks for joining. Three things today: the opening date, the bread list and who talks to the council.",
+   "start": 4.0,
+   "end": 11.3,
+   "absolute_start_time": "2026-03-10T10:00:04Z",
+   "language": "en",
+   "completed": true
+  },
+  {
+   "segment_id": "demo:1",
+   "speaker": "Idris Okafor",
+   "text": "Let's start with the date. If the oven is in by April 10 we have a full week to test it.",
+   "start": 12.5,
+   "end": 18.8,
+   "absolute_start_time": "2026-03-10T10:00:12.500000Z",
+   "language": "en",
+   "completed": true
+  },
+  {
+   "segment_id": "demo:2",
+   "speaker": "Tomas Reyes",
+   "text": "The supplier promised the oven for April 9. I would keep some slack.",
+   "start": 20.0,
+   "end": 24.9,
+   "absolute_start_time": "2026-03-10T10:00:20Z",
+   "language": "en",
+   "completed": true
+  },
+  {
+   "segment_id": "demo:3",
+   "speaker": "Nora Lindqvist",
+   "text": "Then let's decide it. The bakery opens on Friday, April 17.",
+   "start": 26.1,
+   "end": 30.3,
+   "absolute_start_time": "2026-03-10T10:00:26.100000Z",
+   "language": "en",
+   "completed": true
+  },
+  {
+   "segment_id": "demo:4",
+   "speaker": "Idris Okafor",
+   "text": "Friday the 17th works for me. I'll order the posters.",
+   "start": 31.5,
+   "end": 35.3,
+   "absolute_start_time": "2026-03-10T10:00:31.500000Z",
+   "language": "en",
+   "completed": true
+  },
+  {
+   "segment_id": "demo:5",
+   "speaker": "Nora Lindqvist",
+   "text": "For the bread list, we start small: sourdough, rye and cardamom buns. No sandwiches in the first month.",
+   "start": 36.5,
+   "end": 43.9,
+   "absolute_start_time": "2026-03-10T10:00:36.500000Z",
+   "language": "en",
+   "completed": true
+  },
+  {
+   "segment_id": "demo:6",
+   "speaker": "Idris Okafor",
+   "text": "And the coffee? I spoke with two roasters. I prefer the one in Leith.",
+   "start": 45.1,
+   "end": 50.0,
+   "absolute_start_time": "2026-03-10T10:00:45.100000Z",
+   "language": "en",
+   "completed": true
+  },
+  {
+   "segment_id": "demo:7",
+   "speaker": "Nora Lindqvist",
+   "text": "Leith it is. Tomas, can you talk to the council about the outdoor tables?",
+   "start": 51.2,
+   "end": 56.4,
+   "absolute_start_time": "2026-03-10T10:00:51.200000Z",
+   "language": "en",
+   "completed": true
+  },
+  {
+   "segment_id": "demo:8",
+   "speaker": "Tomas Reyes",
+   "text": "Yes. The permit costs 210 pounds and takes about four weeks.",
+   "start": 57.6,
+   "end": 61.9,
+   "absolute_start_time": "2026-03-10T10:00:57.600000Z",
+   "language": "en",
+   "completed": true
+  },
+  {
+   "segment_id": "demo:9",
+   "speaker": "Nora Lindqvist",
+   "text": "Perfect, apply this week. That's all from me.",
+   "start": 63.1,
+   "end": 66.3,
+   "absolute_start_time": "2026-03-10T10:01:03.100000Z",
+   "language": "en",
+   "completed": true
+  }
+ ]
+}

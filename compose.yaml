@@ -1,0 +1,27 @@
+# Started by `sb init`, which writes the generated password and the ports to data/compose.env.
+# Every port is bound to 127.0.0.1. Do not change that: the archive has no other front door.
+services:
+  db:
+    image: paradedb/paradedb:0.28.3-pg17@sha256:a3f9439c429067e77321fd6c541b8a024763389ce5677ee5c4c26a98d1bd7159
+    command: postgres -c shared_buffers=${SB_SHARED_BUFFERS:-1GB} -c maintenance_work_mem=512MB
+    environment:
+      POSTGRES_DB: sb
+      POSTGRES_PASSWORD: ${SB_DB_PASSWORD:?run sb init}
+      PARADEDB_TELEMETRY: "false"
+    ports: ["127.0.0.1:${SB_DB_PORT:?run sb init}:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    shm_size: 1g        # parallel vector index builds use /dev/shm
+    restart: unless-stopped
+
+  # Only used when no Ollama is already listening on this machine.
+  ollama:
+    image: ollama/ollama:0.40.25@sha256:d77166071334b4e4f1047054cbf9492e444b2d34dcd4b4dea571ef3aeeed896d
+    profiles: [ollama]
+    environment: { OLLAMA_NO_CLOUD: "1" }
+    ports: ["127.0.0.1:${SB_OLLAMA_PORT:-11434}:11434"]
+    volumes: ["ollama:/root/.ollama"]
+    restart: unless-stopped
+
+volumes:
+  db:
+  ollama:

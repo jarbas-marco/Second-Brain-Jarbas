@@ -1,0 +1,45 @@
+[project]
+name = "second-brain-jarbas"
+version = "0.1.0"
+description = "A local-first archive of your messages, mail, meetings and files that an AI agent can search, with proof for every answer."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Marco André Naves" }]
+# onnxruntime, used by faster-whisper, has no wheel for 3.15 yet.
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "faster-whisper==1.2.1",
+  "av<19",              # faster-whisper 1.2.1 breaks with PyAV 19
+  "icalendar>=7,<8",
+  "mcp>=2.4,<3",
+  "pillow>=12",
+  "psycopg[binary]>=3.3,<4",
+  "pypdf>=7,<8",
+  "pyrage>=1.4,<2",
+  "tesserocr>=2.13,<3",
+  "tzdata",
+]
+
+[project.scripts]
+sb = "sb.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.14"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sb"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B905", "E501", "UP031"]   # the formatter wraps code; what is left over is text

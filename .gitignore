@@ -1,0 +1,10 @@
+/data/
+/tests/books/
+/lite/data/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.age
+.env
