@@ -6,16 +6,19 @@ import argparse
 import getpass
 import hashlib
 import json
+import os
 import re
 import secrets as random
 import shlex
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from . import db, people, quality, registry
 from . import search as s
-from .config import PIECES, REPO, Config, Problem, check_timezone, home
+from .config import PIECES, REPO, Config, Problem, check_timezone, home, variable
 from .providers import goes_to
 
 
@@ -148,7 +151,9 @@ def cmd_add(a) -> None:
             "mailboxes": a.mailbox or ["INBOX"],
         }
         secret = "Password (an app password, if your provider has them): "
-    elif a.kind == "calendar" and "://" in a.where:
+    elif a.kind == "calendar" and not a.where and not a.secret_env:
+        raise Problem("Say which file or address, or the variable that holds the address: --secret-env NAME")
+    elif a.kind == "calendar" and (a.secret_env or "://" in a.where):
         secret = a.where  # whoever has the address can read the calendar
     elif a.kind == "calendar":
         settings |= {"path": str(Path(a.where).resolve())}
@@ -158,15 +163,19 @@ def cmd_add(a) -> None:
     else:
         settings |= {"path": str(a.path.resolve())}
 
+    if getattr(a, "secret_env", None):
+        settings["secret_env"] = a.secret_env
+        variable(a.secret_env)  # better to know now than after the source is there
+    elif secret and a.kind != "calendar":
+        secret = _typed(secret)
+
     with db.connect(config) as con, db.single_writer(con):
-        if getattr(a, "secret_env", None):
-            settings["secret_env"] = a.secret_env
         _same_place(con, name, settings)
         source = registry.add_source(
             con, name, a.kind, settings, automatic=a.kind != "whatsapp" or "folder" in settings
         )
         if secret and "secret_env" not in settings:
-            y.remember_secret(name, secret if a.kind == "calendar" else getpass.getpass(secret))
+            y.remember_secret(name, secret)
         if a.kind == "whatsapp":
             files = y.exports_in(a.path)
             for path in files:
@@ -192,6 +201,14 @@ def cmd_add(a) -> None:
             report(process(con, config))
     if not ok:
         raise Problem(f"{name} was added but could not be read. Fix it and run: sb sync --source {name}")
+
+
+def _typed(label: str) -> str:
+    if not sys.stdin.isatty():  # an agent is running this, and a secret should not go through it
+        raise Problem(
+            f"There is no terminal here to type it in. Write NAME=... in {home() / 'env'} and repeat with --secret-env NAME"
+        )
+    return getpass.getpass(label)
 
 
 def _same_place(con, name: str, settings: dict) -> None:
@@ -439,13 +456,15 @@ def cmd_coverage(a) -> None:
             ("files", ", ".join(f"{n} {k}" for k, n in x["files"].items())),
             ("revised", x["revised"]),
             ("deleted", x["deleted"]),
-            ("missing", ", ".join(f"{n} {k}" for k, n in x["missing"].items())),
+            ("missing", ", ".join(f"{n} {k}" for k, n in x["missing"].items()) or "nothing that I know of"),
             ("waiting", "run sb process" if x["waiting_to_be_indexed"] else ""),
             ("last read", x["last_read"] and x["last_read"][:16].replace("T", " ") + (" LATE" if x["late"] else "")),
             ("last error", x["last_error"]),
         ):
             if value:
                 print(f"  {label}: {value}")
+        for b in x["latest_conversations"] if a.source else []:
+            print(f"  - {b['name']}: {b['items']} items, {b['first']} to {b['last']}")
     print(r["reminder"])
 
 
@@ -582,7 +601,7 @@ def cmd_agent(a) -> None:
             ):
                 print(
                     f"{g['name']}: {'all sources' if g['all_sources'] else str(len(g['source_ids'])) + ' sources'}, {g['uses']} calls"
-                    + (f", last {g['last']:%Y-%m-%d %H:%M}" if g["last"] else "")
+                    + (f", last {g['last'].astimezone():%Y-%m-%d %H:%M}" if g["last"] else "")
                 )
             return
         if not a.name:
@@ -594,6 +613,10 @@ def cmd_agent(a) -> None:
             return
         if bool(a.all) == bool(a.source):
             raise Problem("Choose what it can read: --all, or --source NAME as many times as needed.")
+        if a.connect and not shutil.which(a.connect):
+            raise Problem(
+                f"There is no {a.connect} command here. Without --connect, sb prints the line to run by hand."
+            )
         ids = [s.owner(con).only(x).ids[0] for x in a.source or []]
         token = "sb_" + random.token_urlsafe(32)
         if not con.execute(
@@ -601,16 +624,37 @@ def cmd_agent(a) -> None:
             (a.name, hashlib.sha256(token.encode()).hexdigest(), bool(a.all), ids),
         ).fetchone():
             raise Problem(f"{a.name} already exists. Remove it first: sb agent remove {a.name}")
-    where = shlex.quote(str(REPO))
-    extra = f" --env SB_HOME={shlex.quote(str(home()))}" if home() != REPO / "data" else ""
-    start = f"uv run --directory {where} sb mcp"
-    print("The token appears only now. Choose the line of your agent:\n")
-    print(f"Claude Code\n  claude mcp add --scope user second-brain --env SB_TOKEN={token}{extra} -- {start}\n")
-    print(f"Codex\n  codex mcp add second-brain --env SB_TOKEN={token}{extra} -- {start}\n")
+    if not a.connect:
+        print("The token appears only now. Choose the line of your agent:")
+        for program, title in PROGRAMS.items():
+            print(f"\n{title}\n  {shlex.join(_connection(program, token))}")
+        return
+    r = subprocess.run(_connection(a.connect, token), capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    if r.returncode:
+        with db.connect(config) as con:
+            con.execute("DELETE FROM agent WHERE name = %s", (a.name,))
+        reason = (r.stderr.strip() or r.stdout.strip()).replace(token, "sb_...")[-400:]
+        raise Problem(f"{PROGRAMS[a.connect]} refused, so {a.name} was not created: {reason}")
     print(
-        f"OpenClaw\n  openclaw mcp add second-brain --env SB_TOKEN={token}{extra} --command uv"
-        f" --arg run --arg --directory --arg {where} --arg sb --arg mcp"
+        f"{PROGRAMS[a.connect]} now has second-brain, and can read {'every source, including new ones' if a.all else ', '.join(a.source)}."
+        " The token went straight to its settings. Start a new session there to use it."
     )
+
+
+PROGRAMS = {"claude": "Claude Code", "codex": "Codex", "openclaw": "OpenClaw"}
+
+
+def _connection(program: str, token: str) -> list[str]:
+    """The command each program has for adding an MCP server. uv goes with its full path because a program that
+    starts with the machine may not find it."""
+    env = ["--env", f"SB_TOKEN={token}"] + (["--env", f"SB_HOME={home()}"] if home() != REPO / "data" else [])
+    uv = os.environ.get("UV") or shutil.which("uv") or "uv"
+    start = ["run", "--directory", str(REPO), "sb", "mcp"]
+    if program == "openclaw":
+        start = [x for part in start for x in ("--arg", part)]
+        return ["openclaw", "mcp", "add", "second-brain", *env, "--command", uv, *start]
+    scope = ["--scope", "user"] if program == "claude" else []
+    return [program, "mcp", "add", *scope, "second-brain", *env, "--", uv, *start]
 
 
 def cmd_mcp(a) -> None:
@@ -665,7 +709,8 @@ def build() -> argparse.ArgumentParser:
     k.add_argument("--secret-env", help="variable that holds the password, instead of storing it")
     k.add_argument("--no-tls", action="store_true", help="only accepted on 127.0.0.1")
     k = kind("calendar", "an .ics file, or the private address of a calendar")
-    k.add_argument("where", help="file or https address")
+    k.add_argument("where", nargs="?", help="file or https address")
+    k.add_argument("--secret-env", help="variable that holds the private address, instead of writing it here")
     k = kind("vexa", "meeting transcripts from a Vexa server")
     k.add_argument("--url", required=True, help="like http://localhost:18056")
     k.add_argument("--secret-env", help="variable that holds the API key, instead of storing it")
@@ -737,6 +782,7 @@ def build() -> argparse.ArgumentParser:
     c.add_argument("name", nargs="?")
     c.add_argument("--all", action="store_true", help="every source, including future ones")
     c.add_argument("--source", action="append", help="repeat for more than one")
+    c.add_argument("--connect", choices=list(PROGRAMS), help="also register it there, without showing the token")
     add("mcp", cmd_mcp, "the MCP server, for your agent to start")
     return p
 

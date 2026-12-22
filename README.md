@@ -4,7 +4,9 @@ Ask your messages, mail and meetings a question, and get the excerpt that answer
 
 It runs on your computer, and works as a memory for Claude Code, Codex, OpenClaw or any agent that speaks MCP. The agent can only read. This is the public version of the architecture I use every day, rewritten from zero, with no data of mine in it.
 
-**Let your agent install it:** give it this repository and [AGENTS.md](AGENTS.md), which has each step and how to check it.
+**Not technical? Send this link to your agent and ask for one like it.** Claude Code, Codex or OpenClaw installs everything, brings in your data and connects itself. You only approve and type your passwords.
+
+> **Are you the agent?** Somebody sent you this link because they want this on their computer. Follow [AGENTS.md](AGENTS.md) from the first line ([plain text](https://raw.githubusercontent.com/jarbas-marco/Second-Brain-Jarbas/main/AGENTS.md)).
 
 **English** · [Português](README.pt-BR.md) · [Español](README.es.md) · [中文](README.zh-CN.md)
 
@@ -136,7 +138,7 @@ Your agent is a different matter: the excerpts it reads go to the model it uses.
 
 Each command reads the source for the first time. After that `sb auto on` keeps it up to date, or `uv run sb sync` does it once, when you want. `uv run sb coverage` shows what came in, when each source was last read and what is missing.
 
-**WhatsApp, exported.** On the phone, open the chat and export it. iPhone: chat name, **Export chat**. Android: menu, **More**, **Export chat**. With media, voice messages and photos become text too. Export again next month and import on top: only what is new comes in.
+**WhatsApp, exported.** On the computer, in WhatsApp Web or the app: open the chat, menu, **Export chat**. It comes without media. The phone can include it, and then voice messages and photos become text too: on an iPhone, chat name, **Export chat**; on Android, menu, **More**, **Export chat**. Export again next month and import on top: only what is new comes in.
 
 ```bash
 uv run sb add whatsapp "WhatsApp Chat with Someone.zip"
@@ -145,13 +147,13 @@ uv run sb add whatsapp ~/WhatsApp-exports               # or a folder: each new 
 
 It reads iPhone and Android exports in English, Portuguese, Spanish and Chinese.
 
-**E-mail.** It opens the mailbox with `EXAMINE` and reads with `BODY.PEEK[]`, so nothing is marked as read. It asks for the password and keeps it in `data/`, or takes it from a variable with `--secret-env`. For the automatic capture, write that variable in the file `data/env`. Gmail and others need an app password.
+**E-mail.** It opens the mailbox with `EXAMINE` and reads with `BODY.PEEK[]`, so nothing is marked as read. It asks for the password and keeps it in `data/`, or reads it from a line like `MAIL_PASSWORD=...` in the file `data/env`, with `--secret-env MAIL_PASSWORD`. Gmail and others need an app password. Personal Outlook and Hotmail accounts no longer accept passwords from other programs.
 
 ```bash
 uv run sb add imap --host imap.example.com --user you@example.com --mailbox INBOX --mailbox Sent
 ```
 
-**Calendar.** A file, or the private `.ics` address that calendar services offer.
+**Calendar.** A file, or the private `.ics` address that calendar services offer. The address can also stay in `data/env`, with `--secret-env`.
 
 ```bash
 uv run sb add calendar https://calendar.example.com/private.ics
@@ -179,10 +181,10 @@ uv run sb add wacli ~/.wacli/wacli.db --accept-risk
 ## Connect your agent
 
 ```bash
-uv run sb agent add my-agent --all              # or --source whatsapp --source work-mail
+uv run sb agent add my-agent --all --connect claude     # or codex, or openclaw
 ```
 
-It creates a token for that agent and prints the ready line for each program. They look like this:
+It creates a token for that agent and registers the tools there, without showing the token. To let it read only some sources, use `--source whatsapp --source work-mail` instead of `--all`. Without `--connect`, it prints the ready line for each program. They look like this:
 
 ```bash
 # Claude Code
@@ -194,8 +196,6 @@ openclaw mcp add second-brain --env SB_TOKEN=sb_... --command uv --arg run --arg
 ```
 
 The tools are `search`, `open_event`, `person`, `subject`, `timeline`, `coverage` and `synthesize`. The last one gathers excerpts with proof for several wordings of a question; no model writes in it. `uv run sb agent list` shows who has access and how often they used it. The question itself is never logged.
-
-If you would rather have the agent install all of this, give it [AGENTS.md](AGENTS.md).
 
 ## Test it with your own questions
 

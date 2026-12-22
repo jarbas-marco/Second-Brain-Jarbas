@@ -112,6 +112,9 @@ MEDIA = re.compile(
     re.I,
 )
 AUDIO = re.compile(r"([^<>:\n]+\.(?:opus|ogg|m4a|mp3|aac|amr|wav))", re.I)
+# On an iPhone, what WhatsApp itself says is signed with a name and starts with an invisible mark. Photos do too.
+MARKED = re.compile(r"[^\]]*\][^:]{1,101}: ?\u200e")
+ENCRYPTED = re.compile(r"end-to-end encrypted|criptografia de ponta a ponta|cifrad[oa]s de extremo a extremo", re.I)
 ORDERS = {"dmy": (2, 1, 0), "mdy": (2, 0, 1), "ymd": (0, 1, 2)}  # where year, month and day are
 
 
@@ -184,6 +187,7 @@ def parse(text: str, order: str | None = None) -> tuple[list[dict], dict]:
                     "at": at.isoformat(),
                     "line": n,
                     "raw": headers[n][7],
+                    "marked": bool(MARKED.match(line)),
                     "warning": "date out of order: may be text pasted inside another message" if odd else None,
                 }
             )
@@ -200,6 +204,13 @@ def parse(text: str, order: str | None = None) -> tuple[list[dict], dict]:
             m["kind"] = "media" if not m["text"] or MEDIA.fullmatch(m["text"]) else "message"
         else:  # "Someone joined the group", the encryption notice...
             m["author"], m["text"], m["kind"] = None, raw, "system"
+    # The iPhone signs those with the name of the group, or of who joined. A name that also talks is a person.
+    group = {m["author"] for m in messages if m["marked"] and ENCRYPTED.search(m["text"])}
+    group -= {m["author"] for m in messages if not m["marked"] or m["kind"] == "media"}
+    for m in messages:
+        if m.pop("marked") and (name := m["author"]):
+            if name in group or ENCRYPTED.search(m["text"]) or m["text"].startswith(name):
+                m["author"], m["kind"] = None, "system"
     return messages, {"order": order, "loose_lines": loose}
 
 
@@ -278,7 +289,9 @@ def build_passages(con: sqlite3.Connection, chat: str) -> None:
         # Without the name, "what can't Lucy eat?" does not find Lucy.
         units = [(None, f"title: {title} | text: {body}")]
         units += [
-            (e["id"], f"title: {e['author'] or 'WhatsApp'} | text: {e['text']}") for e in group if len(e["text"]) >= 12
+            (e["id"], f"title: {e['author']} | text: {e['text']}")
+            for e in group
+            if e["author"] and len(e["text"]) >= 12  # a notice from WhatsApp is only context
         ]
         con.executemany("INSERT INTO unit VALUES (?,?,?,?)", [(i, e, sha(t.encode()), t) for e, t in units])
 

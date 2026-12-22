@@ -4,7 +4,9 @@ Pergunte às suas mensagens, e-mails e reuniões, e receba o trecho que responde
 
 Roda no seu computador e serve de memória para o Claude Code, o Codex, o OpenClaw ou qualquer agente que fale MCP. O agente só consegue ler. Esta é a versão pública da arquitetura que eu uso todo dia, reescrita do zero, sem nenhum dado meu.
 
-**Deixe o seu agente instalar:** mande para ele este repositório e o [AGENTS.md](AGENTS.md), que tem cada passo e como conferir.
+**Não é da área? Mande este link para o seu agente e peça um igual.** O Claude Code, o Codex ou o OpenClaw instala tudo, traz os seus dados e se conecta. Você só aprova e digita as suas senhas.
+
+> **Você é o agente?** Alguém mandou este link porque quer isto no computador dele. Siga o [AGENTS.md](AGENTS.md) desde a primeira linha ([texto puro](https://raw.githubusercontent.com/jarbas-marco/Second-Brain-Jarbas/main/AGENTS.md)).
 
 [English](README.md) · **Português** · [Español](README.es.md) · [中文](README.zh-CN.md)
 
@@ -136,7 +138,7 @@ Com o seu agente é diferente: os trechos que ele lê vão para o modelo que ele
 
 Cada comando lê a fonte pela primeira vez. Depois, o `sb auto on` mantém tudo em dia, ou o `uv run sb sync` faz uma leitura quando você quiser. O `uv run sb coverage` mostra o que entrou, quando cada fonte foi lida pela última vez e o que falta.
 
-**WhatsApp exportado.** No celular, abra a conversa e exporte. iPhone: nome da conversa, **Exportar conversa**. Android: três pontinhos, **Mais**, **Exportar conversa**. Com mídia, os áudios e as fotos também viram texto. No mês que vem, exporte de novo e importe por cima: só entra o que é novo.
+**WhatsApp exportado.** No computador, pelo WhatsApp Web ou pelo aplicativo: abra a conversa, menu, **Exportar conversa**. Vem sem mídia. O celular consegue incluir, e aí os áudios e as fotos também viram texto: no iPhone, nome da conversa, **Exportar conversa**; no Android, três pontinhos, **Mais**, **Exportar conversa**. No mês que vem, exporte de novo e importe por cima: só entra o que é novo.
 
 ```bash
 uv run sb add whatsapp "WhatsApp Chat with Someone.zip"
@@ -145,13 +147,13 @@ uv run sb add whatsapp ~/WhatsApp-exports               # ou uma pasta: cada exp
 
 Lê exportações de iPhone e Android em português, inglês, espanhol e chinês.
 
-**E-mail.** Abre a caixa com `EXAMINE` e lê com `BODY.PEEK[]`, então nada fica marcado como lido. Ele pede a senha e guarda em `data/`, ou pega de uma variável com `--secret-env`. Para a captura automática, escreva essa variável no arquivo `data/env`. Gmail e outros exigem senha de app.
+**E-mail.** Abre a caixa com `EXAMINE` e lê com `BODY.PEEK[]`, então nada fica marcado como lido. Ele pede a senha e guarda em `data/`, ou lê de uma linha como `MAIL_PASSWORD=...` no arquivo `data/env`, com `--secret-env MAIL_PASSWORD`. Gmail e outros exigem senha de app. Contas pessoais do Outlook e do Hotmail não aceitam mais senha vinda de outros programas.
 
 ```bash
 uv run sb add imap --host imap.example.com --user you@example.com --mailbox INBOX --mailbox Sent
 ```
 
-**Agenda.** Um arquivo, ou o endereço `.ics` privado que os serviços de agenda oferecem.
+**Agenda.** Um arquivo, ou o endereço `.ics` privado que os serviços de agenda oferecem. O endereço também pode ficar no `data/env`, com `--secret-env`.
 
 ```bash
 uv run sb add calendar https://calendar.example.com/private.ics
@@ -179,10 +181,10 @@ uv run sb add wacli ~/.wacli/wacli.db --accept-risk
 ## Ligue o seu agente
 
 ```bash
-uv run sb agent add my-agent --all              # ou --source whatsapp --source work-mail
+uv run sb agent add my-agent --all --connect claude     # ou codex, ou openclaw
 ```
 
-Ele cria um token para aquele agente e mostra a linha pronta de cada programa. São assim:
+Ele cria um token para aquele agente e registra as ferramentas lá, sem mostrar o token. Para liberar só algumas fontes, use `--source whatsapp --source work-mail` no lugar de `--all`. Sem o `--connect`, ele mostra a linha pronta de cada programa. São assim:
 
 ```bash
 # Claude Code
@@ -194,8 +196,6 @@ openclaw mcp add second-brain --env SB_TOKEN=sb_... --command uv --arg run --arg
 ```
 
 As ferramentas são `search`, `open_event`, `person`, `subject`, `timeline`, `coverage` e `synthesize`. A última reúne trechos com prova para várias formas da mesma pergunta; nenhum modelo escreve ali. O `uv run sb agent list` mostra quem tem acesso e quantas vezes usou. A pergunta em si nunca é registrada.
-
-Se preferir que o agente instale tudo, mande para ele o [AGENTS.md](AGENTS.md).
 
 ## Teste com as suas perguntas
 

@@ -6,7 +6,9 @@
 
 它运行在你的电脑上，可以作为 Claude Code、Codex、OpenClaw 或任何支持 MCP 的智能体的记忆。智能体只能读取。这是我每天使用的那套架构的公开版本，从零重写，里面没有我的任何数据。
 
-**让你的智能体来安装：** 把这个仓库和 [AGENTS.md](AGENTS.md) 交给它，里面写明了每一步以及如何检查。
+**不懂技术？把这个链接发给你的智能体，让它照着给你搭一个。** Claude Code、Codex 或 OpenClaw 会装好一切，导入你的数据，并自己接上。你只需要批准，并输入自己的密码。
+
+> **你就是那个智能体？** 有人把这个链接发给你，是因为想在自己的电脑上拥有它。请从第一行开始照着 [AGENTS.md](AGENTS.md) 做（[纯文本](https://raw.githubusercontent.com/jarbas-marco/Second-Brain-Jarbas/main/AGENTS.md)）。
 
 [English](README.md) · [Português](README.pt-BR.md) · [Español](README.es.md) · **中文**
 
@@ -140,7 +142,7 @@ uv run sb privacy --allow work-mail --piece embeddings   # 只为某个环节放
 
 每条命令会首次读取该来源。之后由 `sb auto on` 保持更新，或者在需要时用 `uv run sb sync` 手动读取一次。`uv run sb coverage` 显示已收录的内容、每个来源最近一次读取的时间，以及缺少的内容。
 
-**WhatsApp 导出。** 在手机上打开聊天并导出。iPhone：点聊天名称，选择**导出聊天**。Android：菜单，**更多**，**导出聊天**。如果包含媒体，语音消息和照片也会变成文字。下个月再导出一次，直接导入即可：只会加入新的内容。
+**WhatsApp 导出。** 在电脑上，用 WhatsApp Web 或桌面应用：打开聊天，菜单，**导出聊天**。这样导出不含媒体。手机可以包含媒体，语音消息和照片也会变成文字：iPhone 点聊天名称，选择**导出聊天**；Android 点菜单，**更多**，**导出聊天**。下个月再导出一次，直接导入即可：只会加入新的内容。
 
 ```bash
 uv run sb add whatsapp "WhatsApp Chat with Someone.zip"
@@ -149,13 +151,13 @@ uv run sb add whatsapp ~/WhatsApp-exports               # 或一个文件夹：�
 
 支持 iPhone 和 Android 导出的中文、英文、葡萄牙文和西班牙文聊天。
 
-**邮件。** 用 `EXAMINE` 打开邮箱，用 `BODY.PEEK[]` 读取，因此不会把任何邮件标记为已读。它会询问密码并保存在 `data/` 里，也可以用 `--secret-env` 从环境变量读取。要用于自动采集，请把该变量写进 `data/env` 文件。Gmail 等服务需要应用专用密码。
+**邮件。** 用 `EXAMINE` 打开邮箱，用 `BODY.PEEK[]` 读取，因此不会把任何邮件标记为已读。它会询问密码并保存在 `data/` 里，也可以用 `--secret-env MAIL_PASSWORD` 从 `data/env` 文件中形如 `MAIL_PASSWORD=...` 的一行读取。Gmail 等服务需要应用专用密码。个人的 Outlook 和 Hotmail 账户已不再接受其他程序用密码登录。
 
 ```bash
 uv run sb add imap --host imap.example.com --user you@example.com --mailbox INBOX --mailbox Sent
 ```
 
-**日历。** 一个文件，或者日历服务提供的私有 `.ics` 地址。
+**日历。** 一个文件，或者日历服务提供的私有 `.ics` 地址。这个地址也可以放在 `data/env` 里，用 `--secret-env` 读取。
 
 ```bash
 uv run sb add calendar https://calendar.example.com/private.ics
@@ -183,10 +185,10 @@ uv run sb add wacli ~/.wacli/wacli.db --accept-risk
 ## 连接你的智能体
 
 ```bash
-uv run sb agent add my-agent --all              # 或者 --source whatsapp --source work-mail
+uv run sb agent add my-agent --all --connect claude     # 或者 codex、openclaw
 ```
 
-它会为该智能体创建一个令牌，并打印出每个程序可以直接使用的命令，形式如下：
+它会为该智能体创建一个令牌，并直接在那个程序里注册工具，不显示令牌。如果只想开放部分来源，用 `--source whatsapp --source work-mail` 代替 `--all`。不加 `--connect` 时，它会打印出每个程序可以直接使用的命令，形式如下：
 
 ```bash
 # Claude Code
@@ -198,8 +200,6 @@ openclaw mcp add second-brain --env SB_TOKEN=sb_... --command uv --arg run --arg
 ```
 
 工具有 `search`、`open_event`、`person`、`subject`、`timeline`、`coverage` 和 `synthesize`。最后一个会针对同一问题的多种说法收集带证据的片段，其中没有任何内容由模型撰写。`uv run sb agent list` 显示谁有访问权限以及使用了多少次。问题本身永远不会被记录。
-
-如果你想让智能体来完成安装，把 [AGENTS.md](AGENTS.md) 交给它。
 
 ## 用你自己的问题来测试
 

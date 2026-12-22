@@ -244,7 +244,9 @@ def _conversation(box: dict, events: list[dict]) -> list[dict]:
         # name, a question about a person does not find what that person wrote.
         units = [(None, heading, body, group[0][0]["position"])]
         units += [
-            (e["id"], e["author"] or "WhatsApp", t, e["position"]) for e, t in group if len(t) >= 12 and len(group) > 1
+            (e["id"], e["author"], t, e["position"])
+            for e, t in group
+            if e["author"] and len(t) >= 12 and len(group) > 1  # a notice from WhatsApp is only context
         ]
         passages.append(
             {

@@ -145,6 +145,14 @@ def test_imap_is_incremental_and_survives_new_uidvalidity(box, mailbox):
     assert box.one("SELECT count(*) FROM current_event WHERE NOT deleted") == 2
 
 
+def test_a_wrong_mailbox_name_shows_the_right_ones(box, mailbox):
+    server, source = mailbox
+    server.create('"Sent Mail"')
+    source["config"]["mailboxes"] = ["INBOX", "Sent"]
+    with pytest.raises(Problem, match="no mailbox called Sent. There are: .*Sent Mail"):
+        mail.sync(box.con, box.config, source)
+
+
 def test_imap_without_tls_is_refused_outside_this_machine(box):
     source = box.source("far", "imap", host="mail.example", port=143, user="u", tls=False, mailboxes=["INBOX"])
     with pytest.raises(Problem, match="without TLS"):
@@ -218,6 +226,25 @@ def test_calendar_moves_and_cancels(box):
     box.fake.calendar = b"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:x\r\nEND:VCALENDAR\r\n"
     assert calendar.sync(box.con, box.config, source).deleted == 0  # gone from the feed is not proof of deletion
     assert box.one("SELECT occurred_tz FROM event LIMIT 1") == "Europe/London"
+
+
+def test_a_secret_does_not_go_through_the_agent_that_installs(box):
+    """Nobody is at a terminal, so the person writes the secret in data/env and the agent only says its name."""
+    mail = ("add", "imap", "--host", "127.0.0.1", "--user", "ana@example.com")
+    assert "--secret-env NAME" in box.sb(*mail, fails=True)
+    assert "MAIL_PW is empty" in box.sb(*mail, "--secret-env", "MAIL_PW", fails=True)
+    assert box.one("SELECT count(*) FROM source") == 0
+    box.fake.calendar = EVENT.format(hour="10", status="CONFIRMED").encode()
+    (box.home / "env").write_text(f"CALENDAR={box.fake.url}/calendar.ics\n")
+    assert "1 new" in box.sb("add", "calendar", "--secret-env", "CALENDAR")
+    assert box.fake.url not in box.one("SELECT config::text FROM source")
+    assert "which file or address" in box.sb("add", "calendar", fails=True)
+
+
+def test_coverage_says_what_a_person_can_check(box):
+    box.chat("01/03/2026 10:00 - Ana: hi\n09/03/2026 10:00 - Ana: bye\n", name="Kitchen")
+    out = box.sb("coverage", "--source", "whatsapp")
+    assert "missing: nothing that I know of" in out and "- Kitchen: 2 items, 2026-03-01 to 2026-03-09" in out
 
 
 def segment(n: int, text: str, speaker: str = "Jane", **more) -> dict:

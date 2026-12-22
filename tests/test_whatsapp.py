@@ -82,6 +82,44 @@ def test_chat_name(file):
     assert chat_name(file) == "Obra"
 
 
+M = "\u200e"  # the iPhone puts this invisible mark before what WhatsApp says, and also before photos and polls
+
+IPHONE_GROUP = f"""[02/03/2026, 08:58:01] Kitchen: {M}Messages and calls are end-to-end encrypted. Only people in this chat can read them.
+[02/03/2026, 08:58:01] Kitchen: {M}Ana created this group
+{M}[02/03/2026, 08:58:02] Kitchen: {M}Ana added Rafael
+[02/03/2026, 08:59:00] Ana: the cabinets arrive on the 9th
+{M}[02/03/2026, 09:03:00] Ana: {M}image omitted
+{M}[02/03/2026, 09:04:00] Rafael: {M}This message was deleted.
+[02/03/2026, 09:05:00] Rafael: {M}POLL:
+blue or green?
+[02/03/2026, 09:06:00] Rafael: {M}Rafael left
+"""
+
+
+def test_iphone_signs_notices_but_nobody_said_them(box):
+    messages, _ = parse(IPHONE_GROUP, "dmy")
+    assert [m["author"] for m in messages] == [None, None, None, "Ana", "Ana", "Rafael", "Rafael", None]
+    assert messages[4]["media"] and messages[5]["deleted"] and messages[6]["text"] == "POLL:\nblue or green?"
+    box.chat(IPHONE_GROUP, name="Kitchen")
+    alone = "SELECT count(*) FROM unit u JOIN event e ON e.id = u.event_id WHERE e.kind"
+    assert box.one(f"{alone} = 'system'") == 0 and box.one(f"{alone} = 'message'") == 2  # context, not an answer
+
+
+@pytest.mark.parametrize(
+    "notice",
+    [
+        "Messages and calls are end-to-end encrypted.",
+        "As mensagens e ligações são protegidas com a criptografia de ponta a ponta.",
+        "Los mensajes y las llamadas están cifrados de extremo a extremo.",
+        "消息和通话都进行端到端加密。",
+    ],
+)
+def test_in_a_chat_of_two_the_notice_has_the_name_of_somebody_who_talks(notice):
+    said = f"[02/03/2026, 09:00:00] Ana: is it end-to-end encrypted?\n[02/03/2026, 09:01:00] Ana: {M}POLL: tea?"
+    messages, _ = parse(f"[02/03/2026, 08:58:01] Ana: {M}{notice}\n{said}", "dmy")
+    assert [m["author"] for m in messages] == [None, "Ana", "Ana"]
+
+
 def test_repeating_adds_nothing(box):
     counts, _ = box.chat(ANDROID_PT)
     assert (counts.read, counts.new) == (6, 6)

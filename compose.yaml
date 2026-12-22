@@ -1,4 +1,4 @@
-# Started by `sb init`, which writes the generated password and the ports to data/compose.env.
+# Started by `sb init`, which keeps the generated password and the ports in data/secrets.json.
 # Every port is bound to 127.0.0.1. Do not change that: the archive has no other front door.
 services:
   db:

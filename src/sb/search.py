@@ -598,7 +598,8 @@ def coverage(con, config: Config, scope: Scope, source: str | None = None) -> di
         " WHERE c.source_id = ANY(%(ids)s) GROUP BY 1, 2"
     )
     boxes = rows(
-        "SELECT * FROM (SELECT c.source_id, c.name, count(*) AS items, max(e.occurred_at AT TIME ZONE e.occurred_tz) AS last,"
+        "SELECT * FROM (SELECT c.source_id, c.name, count(*) AS items, min(e.occurred_at AT TIME ZONE e.occurred_tz) AS first,"
+        " max(e.occurred_at AT TIME ZONE e.occurred_tz) AS last,"
         " row_number() OVER (PARTITION BY c.source_id ORDER BY max(e.occurred_at) DESC) AS n"
         " FROM container c JOIN item t ON t.container_id = c.id JOIN event e ON e.id = t.event_id"
         " WHERE c.source_id = ANY(%(ids)s) GROUP BY c.id) x WHERE n <= 30 ORDER BY n"
@@ -632,7 +633,8 @@ def coverage(con, config: Config, scope: Scope, source: str | None = None) -> di
                 "last_error": s["last_error"],
                 "conversations": i.get("conversations", 0),
                 "latest_conversations": [
-                    {"name": b["name"], "items": b["items"], "last": day(b["last"])} for b in boxes.get(s["id"], [])
+                    {"name": b["name"], "items": b["items"], "first": day(b["first"]), "last": day(b["last"])}
+                    for b in boxes.get(s["id"], [])
                 ],
             }
         )

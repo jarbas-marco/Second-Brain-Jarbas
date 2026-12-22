@@ -149,7 +149,9 @@ def _sync_mailbox(con, config: Config, source: dict, box: dict, server, mailbox:
     quoted = '"' + mailbox.replace("\\", "\\\\").replace('"', '\\"') + '"'
     status, _ = server.select(quoted, readonly=True)  # readonly=True sends EXAMINE
     if status != "OK":
-        raise Problem(f"{source['name']}: there is no mailbox called {mailbox}.")
+        raise Problem(
+            f"{source['name']}: there is no mailbox called {mailbox}. There are: {', '.join(_mailboxes(server))}"
+        )
     validity = int(server.response("UIDVALIDITY")[1][0])
     cursor = box["cursor"]
     last = cursor.get("uid", 0) if cursor.get("uidvalidity") == validity else 0  # new validity: the UIDs were reused
@@ -176,6 +178,13 @@ def _sync_mailbox(con, config: Config, source: dict, box: dict, server, mailbox:
         registry.save_cursor(con, box["id"], {"uidvalidity": validity, "uid": chunk[-1]})
         con.commit()  # an interrupted first sync resumes from here
     return total
+
+
+def _mailboxes(server) -> list[str]:
+    """The names as the server writes them, which is how they have to be asked for."""
+    lines = [line for line in server.list()[1] or [] if isinstance(line, bytes)]
+    found = [re.search(r'\) (?:"[^"]*"|NIL) (.+)$', line.decode("ascii", "replace")) for line in lines]
+    return [m[1].strip('"') for m in found if m]
 
 
 def _sizes(server, uids: list[int]) -> dict[int, int]:

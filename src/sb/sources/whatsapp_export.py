@@ -46,6 +46,11 @@ DELETED = re.compile(
     r"|(?:此|这条)消息已(?:被)?删除|[您你](?:已)?删除了?(?:此|这条)消息)\.?",
     re.I,
 )
+# On an iPhone, what WhatsApp itself says is signed with a name and starts with an invisible mark. Photos do too.
+MARKED = re.compile(r"[^\]]*\][^:：]{1,101}[:：] ?\u200e")
+ENCRYPTED = re.compile(
+    r"end-to-end encrypted|criptografia de ponta a ponta|cifrad[oa]s de extremo a extremo|端到端加密", re.I
+)
 ORDERS = {"dmy": (2, 1, 0), "mdy": (2, 0, 1), "ymd": (0, 1, 2)}  # where year, month and day are
 CHAT_NAME = re.compile(
     r"^(?:conversa do whatsapp|whatsapp chat|chat de whatsapp)(?: com| with| con| -)\s+"
@@ -135,6 +140,7 @@ def parse(text: str, order: str | None = None) -> tuple[list[dict], str]:
                     "at": at,
                     "line": n,
                     "raw": headers[n][8],
+                    "marked": bool(MARKED.match(line)),
                     "note": "date out of order: may be text pasted inside another message" if odd else None,
                 }
             )
@@ -155,7 +161,19 @@ def parse(text: str, order: str | None = None) -> tuple[list[dict], str]:
         kept = [line for line in ATTACHED.sub("", m["text"]).split("\n") if not MEDIA_OMITTED.fullmatch(line.strip())]
         m["media"] = bool(m["files"]) or len(kept) < m["text"].count("\n") + 1
         m["text"] = "\n".join(kept).strip()
+    _unsign_notices(messages)
     return messages, order
+
+
+def _unsign_notices(messages: list[dict]) -> None:
+    """Nobody said "Messages are end-to-end encrypted" or "Ana added Rafael", but the iPhone signs them with the name
+    of the group, or of Ana. The name in the first notice is the group's, unless that name also talks."""
+    group = {m["author"] for m in messages if m["marked"] and ENCRYPTED.search(m["text"])}
+    group -= {m["author"] for m in messages if not m["marked"] or m["media"] or m["deleted"]}
+    for m in messages:
+        if m.pop("marked") and (name := m["author"]):
+            if name in group or ENCRYPTED.search(m["text"]) or m["text"].startswith(name):
+                m["author"] = None
 
 
 def add(
